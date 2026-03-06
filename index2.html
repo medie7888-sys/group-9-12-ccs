@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Clinic Management System</title>
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial;margin:0;background:url('cover_photo.jpg') no-repeat center center fixed;background-size:cover}
+html,body{height:100%}
+#mainPage{min-height:100vh;display:flex;flex-direction:column}
+
+/* HEADER */
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px 20px;
+  background:#2E7D32;
+  color:white;
+}
+.header-left{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.header-left img{height:45px}
+
+/* BUTTONS */
+.btn{
+  padding:10px 18px;
+  border:none;
+  border-radius:25px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.btn.primary{background:#43A047;color:white}
+.btn.logout{background:#1B5E20;color:white}
+
+/* LOGIN */
+.login-page{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  background:linear-gradient(rgba(46,125,50,.6), rgba(46,125,50,.6)), url('cover_photo.jpg') no-repeat center center fixed;
+  background-size:cover;
+}
+.login-box{
+  background:white;
+  padding:30px;
+  border-radius:20px;
+  width:320px;
+  text-align:center;
+}
+.login-logo{height:60px;margin-bottom:10px}
+
+/* TABS */
+.tabs{display:flex;background:#C8E6C9}
+.tab{
+  flex:1;
+  padding:14px;
+  text-align:center;
+  font-weight:bold;
+  cursor:pointer;
+}
+.tab.active{background:#2E7D32;color:white}
+
+/* CONTAINER */
+.container{
+  max-width:820px;
+  margin:25px auto;
+  padding:25px;
+  background:white;
+  border-radius:20px;
+  box-shadow:0 5px 15px rgba(0,0,0,.1);
+}
+input, textarea, select{
+  width:100%;
+  padding:10px;
+  margin:6px 0;
+  border-radius:10px;
+  border:1px solid #81C784;
+}
+textarea{resize:none}
+
+/* SMS */
+.sms-box{
+  border:2px dashed #43A047;
+  padding:12px;
+  border-radius:12px;
+  background:#F1F8E9;
+}
+.hotline-box{
+  border:2px solid #43A047;
+  padding:16px;
+  border-radius:12px;
+  background:#F1F8E9;
+  margin-top:12px;
+}
+
+/* RECORDS */
+.record-card{
+  background:#E8F5E9;
+  padding:12px;
+  border-radius:12px;
+  margin-bottom:10px;
+}
+.search-box{margin-bottom:15px}
+
+/* FOOTER */
+footer{text-align:center;padding:12px;background:#2E7D32;color:white;margin-top:auto}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage" class="login-page">
+  <div class="login-box">
+    <img src="logo.png" alt="Clinic Logo" class="login-logo">
+    <h2>Clinic Login</h2>
+    <input id="username" placeholder="Username">
+    <input id="password" type="password" placeholder="Password">
+    <button class="btn primary" id="loginBtn">Login</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="mainPage" style="display:none;">
+<header>
+  <div class="header-left">
+    <img src="logo.png" alt="Clinic Logo">
+    <h3>Clinic Management System</h3>
+  </div>
+  <button class="btn logout" id="logoutBtn">Logout</button>
+</header>
+
+<div class="tabs">
+  <div class="tab active" id="tabHome">Home</div>
+  <div class="tab" id="tabNotifier">Notifier</div>
+  <div class="tab" id="tabRecords">Records</div>
+</div>
+
+<!-- HOME -->
+<div id="homePage" class="container">
+  <h2>Welcome</h2>
+  <p>Scan a student QR code or manually enter student information.</p>
+  <div class="hotline-box">
+    <h3>Emergency Contacts</h3>
+    <div><b>QCDRRMO:</b> <a href="tel:122">122</a></div>
+    <div><b>EJNHS:</b> <a href="tel:+63-968-232-2955">+63-968-232-2955</a></div>
+    <div><b>SDRRM Coordinator:</b> <a href="tel:+63-906-181-7344">+63-906-181-7344</a></div>
+    <div><b>School Guard:</b> <a href="tel:+63-956-904-9711">+63-956-904-9711</a></div>
+    <div><b>NDRRMC:</b> <a href="tel:+63-917-847-5757">+63-917-847-5757</a></div>
+    <div><b>BRGY. PASONG TAMO:</b> <a href="tel:+63-908-885-4603">+63-908-885-4603</a></div>
+  </div>
+</div>
+
+<!-- NOTIFIER -->
+<div id="notifierPage" class="container" style="display:none;">
+  <h3>Scan QR Code</h3>
+  <div id="reader" style="width:300px;margin:auto"></div>
+
+  <label>Raw QR Data</label>
+  <textarea id="rawData"></textarea>
+
+  <input id="studentName" placeholder="Student Name">
+  <input id="gradeSection" placeholder="Grade & Section">
+  <input id="guardianName" placeholder="Parent / Guardian">
+
+  <!-- REASON DROPDOWN -->
+  <label>Reason for Visit</label>
+  <select id="reasonSelect">
+    <option value="">-- Select Reason --</option>
+    <option>Headache</option>
+    <option>Fever</option>
+    <option>Stomachache</option>
+    <option>Dizziness</option>
+    <option>Toothache</option>
+    <option>Injury / Wound</option>
+    <option>Menstrual Pain</option>
+    <option>Allergy</option>
+    <option>Other</option>
+  </select>
+
+  <!-- SPECIFY -->
+  <input id="reasonOther" placeholder="Please specify reason" style="display:none;">
+
+  <input id="parentPhone" placeholder="Parent Phone">
+
+  <h4>Generated SMS Notification</h4>
+  <div class="sms-box">
+    <textarea id="smsMessage" readonly></textarea>
+  </div>
+
+  <button class="btn primary" id="saveRecord">Save Record</button>
+</div>
+
+<!-- RECORDS -->
+<div id="recordsPage" class="container" style="display:none;">
+  <h3>Clinic Records</h3>
+  <input id="searchInput" class="search-box" placeholder="Search name, guardian, grade, phone...">
+  <div id="recordsContainer"></div>
+</div>
+
+<footer>© 2025 School Clinic</footer>
+</div>
+
+<script>
+/* LOGIN */
+loginBtn.onclick=()=>{
+  if(username.value==="admin 1" && password.value==="clinic"){
+    localStorage.setItem("logged","yes");
+    loginPage.style.display="none";
+    mainPage.style.display="block";
+  } else alert("Invalid login");
+};
+if(localStorage.getItem("logged")){
+  loginPage.style.display="none";
+  mainPage.style.display="block";
+}
+logoutBtn.onclick=()=>{localStorage.clear();location.reload();};
+
+/* TABS */
+const pages={home:homePage,notifier:notifierPage,records:recordsPage};
+tabHome.onclick=()=>show("home");
+tabNotifier.onclick=()=>show("notifier");
+tabRecords.onclick=()=>show("records");
+
+function show(p){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.getElementById("tab"+p.charAt(0).toUpperCase()+p.slice(1)).classList.add("active");
+  Object.values(pages).forEach(x=>x.style.display="none");
+  pages[p].style.display="block";
+  p==="notifier"?startScanner():stopScanner();
+  if(p==="records") loadRecords();
+}
+
+/* QR SCANNER */
+let qr, scanning=false;
+function startScanner(){
+  if(scanning) return;
+  qr=new Html5Qrcode("reader");
+  qr.start({facingMode:"environment"},{fps:10,qrbox:250},text=>{
+    parseQR(text);
+    stopScanner();
+  }).then(()=>scanning=true);
+}
+function stopScanner(){
+  if(qr&&scanning) qr.stop().then(()=>{qr.clear();scanning=false});
+}
+
+/* QR PARSER */
+function parseQR(data){
+  rawData.value=data;
+  data.split("||").map(p=>p.trim()).forEach(p=>{
+    if(p.startsWith("Name:")) studentName.value=p.replace("Name:","").trim();
+    if(p.startsWith("Grade & Section:")) gradeSection.value=p.replace("Grade & Section:","").trim();
+    if(p.startsWith("Parent or Guardian:")) guardianName.value=p.replace("Parent or Guardian:","").trim();
+    if(p.startsWith("Contact no.:")) parentPhone.value=p.replace("Contact no.:","").trim();
+  });
+  genSMS();
+}
+
+/* PHONE */
+parentPhone.oninput=()=>parentPhone.value=parentPhone.value.replace(/\D/g,"");
+
+/* REASON LOGIC */
+reasonSelect.onchange=()=>{
+  reasonOther.style.display = reasonSelect.value==="Other" ? "block" : "none";
+  genSMS();
+};
+reasonOther.oninput=genSMS;
+
+/* SMS */
+[studentName,gradeSection,guardianName].forEach(i=>i.oninput=genSMS);
+function getReason(){
+  return reasonSelect.value==="Other" ? reasonOther.value : reasonSelect.value;
+}
+function genSMS(){
+  if(!studentName.value||!gradeSection.value) return;
+  smsMessage.value=
+`Good day ${guardianName.value || ""}!
+
+This is to inform you that your child, ${studentName.value} (${gradeSection.value}), visited the school clinic today.
+
+Reason: ${getReason() || "Clinic Visit"}
+
+Thank you.
+- School Clinic`;
+}
+
+/* SAVE */
+saveRecord.onclick=()=>{
+  let r=JSON.parse(localStorage.getItem("records")||"[]");
+  r.push({
+    name:studentName.value,
+    grade:gradeSection.value,
+    guardian:guardianName.value,
+    reason:getReason(),
+    phone:parentPhone.value,
+    date:new Date().toLocaleString()
+  });
+  localStorage.setItem("records",JSON.stringify(r));
+  alert("Record saved");
+};
+
+/* LOAD + SEARCH */
+function loadRecords(){
+  let r=JSON.parse(localStorage.getItem("records")||"[]");
+  displayRecords(r);
+  searchInput.oninput=()=>{
+    let q=searchInput.value.toLowerCase();
+    displayRecords(r.filter(x=>
+      x.name.toLowerCase().includes(q) ||
+      x.guardian.toLowerCase().includes(q) ||
+      x.grade.toLowerCase().includes(q) ||
+      x.phone.includes(q)
+    ));
+  };
+}
+function displayRecords(list){
+  recordsContainer.innerHTML=list.length?"":"No records found";
+  list.forEach(x=>{
+    recordsContainer.innerHTML+=`
+    <div class="record-card">
+      <b>${x.name}</b><br>
+      ${x.grade}<br>
+      Guardian: ${x.guardian}<br>
+      Reason: ${x.reason}<br>
+      ${x.phone}<br>
+      <small>${x.date}</small>
+    </div>`;
+  });
+}
+</script>
+
+</body>
+</html>
